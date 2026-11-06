@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download El Podium</title>
+    <meta name="description" content="Download El Podium for iOS or Android. We will send you to the right app store for your device.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /**
+         * Smart download landing — keeps redirect UX light and branded.
+         */
+        .smart-download {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .smart-download-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(37, 114, 237, 0.12);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 48px 32px;
+            text-align: center;
+        }
+
+        .smart-download-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            color: var(--primary-color);
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .smart-download-logo img {
+            height: 48px;
+            width: auto;
+        }
+
+        .smart-download-card h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+
+        .smart-download-card p {
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-size: 1.05rem;
+        }
+
+        .smart-download-status {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .smart-download-status.is-visible {
+            display: flex;
+        }
+
+        .smart-download-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(37, 114, 237, 0.2);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: smart-download-spin 0.7s linear infinite;
+        }
+
+        @keyframes smart-download-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .smart-download-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .smart-download-btns .store-btn {
+            justify-content: center;
+        }
+
+        .smart-download-hint {
+            margin-top: 24px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .smart-download-hint a {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .smart-download-hint a:hover {
+            text-decoration: underline;
+        }
+
+        @media (min-width: 540px) {
+            .smart-download-btns {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="smart-download">
+        <section class="smart-download-card" aria-live="polite">
+            <div class="smart-download-logo">
+                <img src="../images/ic_logo.png" alt="El Podium Logo">
+                <span>El Podium</span>
+            </div>
+
+            <div id="redirect-status" class="smart-download-status" role="status">
+                <span class="smart-download-spinner" aria-hidden="true"></span>
+                <span id="redirect-status-text">Opening the app store…</span>
+            </div>
+
+            <h1 id="download-title">Get El Podium</h1>
+            <p id="download-message">Choose your store to download the app and start competing.</p>
+
+            <div class="smart-download-btns">
+                <a id="ios-link"
+                   href="https://apps.apple.com/us/app/el-podium/id6747926852"
+                   class="store-btn"
+                   rel="noopener noreferrer">
+                    <i class="fab fa-apple" aria-hidden="true"></i>
+                    <div class="btn-text">
+                        <span>Download on the</span>
+                        <strong>App Store</strong>
+                    </div>
+                </a>
+                <a id="android-link"
+                   href="https://play.google.com/store/apps/details?id=com.new.way.elpodium.app"
+                   class="store-btn"
+                   rel="noopener noreferrer">
+                    <i class="fab fa-google-play" aria-hidden="true"></i>
+                    <div class="btn-text">
+                        <span>GET IT ON</span>
+                        <strong>Google Play</strong>
+                    </div>
+                </a>
+            </div>
+
+            <p class="smart-download-hint">
+                Looking for the website instead?
+                <a href="/">Visit el-podium.com</a>
+            </p>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Smart store redirect for ad campaigns.
+         * Detects iOS / Android and sends the user to the matching store.
+         * Desktop and unknown devices keep both store buttons as a fallback.
+         *
+         * Optional query params:
+         * - store=ios|android|apple|play  Force a specific store
+         * - Any other params are forwarded into Play Store "referrer" for attribution
+         */
+        (function () {
+            "use strict";
+
+            /** @type {string} */
+            var APP_STORE_URL = "https://apps.apple.com/us/app/el-podium/id6747926852";
+
+            /** @type {string} */
+            var PLAY_STORE_BASE_URL = "https://play.google.com/store/apps/details?id=com.new.way.elpodium.app";
+
+            /**
+             * Builds the Play Store URL and preserves campaign query params as referrer.
+             * @param {URLSearchParams} searchParams
+             * @returns {string}
+             */
+            function buildPlayStoreUrl(searchParams) {
+                var referrerParts = [];
+                searchParams.forEach(function (value, key) {
+                    if (key.toLowerCase() === "store") {
+                        return;
+                    }
+                    referrerParts.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
+                });
+
+                if (referrerParts.length === 0) {
+                    return PLAY_STORE_BASE_URL;
+                }
+
+                return PLAY_STORE_BASE_URL + "&referrer=" + encodeURIComponent(referrerParts.join("&"));
+            }
+
+            /**
+             * Normalizes a forced store override from the query string.
+             * @param {string | null} rawStore
+             * @returns {"ios" | "android" | null}
+             */
+            function parseForcedStore(rawStore) {
+                if (!rawStore || typeof rawStore !== "string") {
+                    return null;
+                }
+
+                var normalized = rawStore.trim().toLowerCase();
+                if (normalized === "ios" || normalized === "apple" || normalized === "appstore") {
+                    return "ios";
+                }
+                if (normalized === "android" || normalized === "play" || normalized === "google") {
+                    return "android";
+                }
+                return null;
+            }
+
+            /**
+             * Detects the client platform from the user agent.
+             * @param {string} userAgent
+             * @returns {"ios" | "android" | "other"}
+             */
+            function detectPlatform(userAgent) {
+                if (typeof userAgent !== "string" || userAgent.length === 0) {
+                    return "other";
+                }
+
+                var ua = userAgent.toLowerCase();
+
+                // iPadOS 13+ may report as Macintosh with touch support.
+                var isIpadOsDesktopUa = ua.indexOf("macintosh") !== -1
+                    && typeof navigator !== "undefined"
+                    && typeof navigator.maxTouchPoints === "number"
+                    && navigator.maxTouchPoints > 1;
+
+                if (/iphone|ipod|ipad/.test(ua) || isIpadOsDesktopUa) {
+                    return "ios";
+                }
+
+                if (/android/.test(ua)) {
+                    return "android";
+                }
+
+                return "other";
+            }
+
+            /**
+             * Updates visible copy for the active redirect target.
+             * @param {"ios" | "android"} platform
+             * @returns {void}
+             */
+            function showRedirectingState(platform) {
+                var statusEl = document.getElementById("redirect-status");
+                var statusTextEl = document.getElementById("redirect-status-text");
+                var titleEl = document.getElementById("download-title");
+                var messageEl = document.getElementById("download-message");
+
+                if (statusEl) {
+                    statusEl.classList.add("is-visible");
+                }
+
+                if (statusTextEl) {
+                    statusTextEl.textContent = platform === "ios"
+                        ? "Opening the App Store…"
+                        : "Opening Google Play…";
+                }
+
+                if (titleEl) {
+                    titleEl.textContent = "Taking you to the store";
+                }
+
+                if (messageEl) {
+                    messageEl.textContent = "If nothing happens, use the button below.";
+                }
+            }
+
+            /**
+             * Redirects after a short delay so the status message can paint.
+             * @param {string} url
+             * @returns {void}
+             */
+            function redirectToStore(url) {
+                window.setTimeout(function () {
+                    window.location.replace(url);
+                }, 250);
+            }
+
+            var searchParams = new URLSearchParams(window.location.search);
+            var forcedStore = parseForcedStore(searchParams.get("store"));
+            var platform = forcedStore !== null ? forcedStore : detectPlatform(navigator.userAgent || "");
+            var playStoreUrl = buildPlayStoreUrl(searchParams);
+
+            var iosLink = document.getElementById("ios-link");
+            var androidLink = document.getElementById("android-link");
+
+            if (iosLink instanceof HTMLAnchorElement) {
+                iosLink.href = APP_STORE_URL;
+            }
+            if (androidLink instanceof HTMLAnchorElement) {
+                androidLink.href = playStoreUrl;
+            }
+
+            if (platform === "ios") {
+                showRedirectingState("ios");
+                redirectToStore(APP_STORE_URL);
+                return;
+            }
+
+            if (platform === "android") {
+                showRedirectingState("android");
+                redirectToStore(playStoreUrl);
+            }
+        })();
+    </script>
+</body>
+</html>
