@@ -636,3 +636,4 @@ visiblemeasures.com,1090,RESELLER
 smaato.com, 1100059003, RESELLER, 07bcf65f187117b4
 appnexus.com, 14077, RESELLER
 risecodes.com,66fab6981efdb80001a3dadc,RESELLER,79929e88b2ba73bc
+facebook.com, 1343543577645632, RESELLER, c3e20eee3f780d68
